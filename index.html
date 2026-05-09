@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Mega Universo Mágico: Gabriel & Daniela</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { overflow: hidden; background: #000; font-family: 'Arial', sans-serif; }
+    </style>
+</head>
+<body>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// --- CONFIGURACIÓN DEL MOTOR ---
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000005);
+scene.fog = new THREE.FogExp2(0x000005, 0.001);
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 5000);
+camera.position.set(0, 50, 150);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.minDistance = 0.1;
+controls.maxDistance = 600;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.3;
+
+// --- DATA: EL GRAN INVENTARIO ---
+const frasesMagicas = [
+    "Expecto Patronum 🦌", "Lumos Maxima ✨", "Nox 🌑", "Accio Estrellas 🌌", "Amortentia ❤️", "Sectumsempra ⚡", "Alohomora 🗝️", "Wingardium Leviosa 🪶", "Protego 🛡️", "Expelliarmus 🔥", "Obliviate 🌫️", "Legilimens 👁️", "Occlumency 🖤", "Pensieve 💭", "Time Turner ⏳", "Felix Felicis 🍀", "Horcrux 🐍", "Deathly Hallows △", "Elder Wand 🪄", "Resurrection Stone 💎", "Invisibility Cloak 🌫️", "Half Blood Prince 📖", "Order of the Phoenix 🔥", "Goblet of Fire 🔥", "Prisoner of Azkaban 🌑", "Chamber of Secrets 🐍", "Philosopher Stone 💎", "Triwizard Tournament 🏆", "Hogwarts Express 🚂", "Forbidden Forest 🌲", "Great Hall ✨", "Astronomy Tower 🌌", "Hogsmeade 🍺", "Diagon Alley 🪄", "Platform 9¾ 🚂", "Room of Requirement 🚪", "Mirror of Erised 🪞", "Marauders Map 🗺️", "Golden Snitch ⚡", "Quidditch Storm 🌪️", "Firebolt 🧹", "Nimbus 2000 🌠", "Thestral 🖤", "Hippogriff 🦅", "Phoenix Feather 🔥", "Basilisk Eyes 🐍", "Dementor Kiss 🌑", "Patronus Light ✨", "Moonlit Magic 🌙", "Ancient Runes 📜", "Crystal Potion ⚗️", "Moonstone Dust 🌌", "Dragon Heartstring 🐉", "Unicorn Blood 🦄", "Silver Cauldron ⚗️", "Enchanted Library 📚", "Celestial Spell ✨", "Arcane Flame 🔥", "Midnight Charm 🌑", "Mystic Nebula 🌌", "Spellbound Cosmos 💫", "Wizarding Galaxy 🌠", "Runic Energy ⚡", "Eternal Enchantment ✨", "Dark Arts 🖤", "Pure Magic 🌌", "Arcane Whispers 🌫️", "Stardust Ritual ✨", "Celestial Prophecy 🌠", "Ancient Magic 📜", "Forgotten Spells 🪄", "Enchanted Sky 🌌", "Cosmic Patronus 🦌", "Fawkes Reborn 🔥", "Spellfire ✨", "Moonfire 🌙", "Starlight Potion ⚗️", "Wizard Soul 🌌", "Enchanted Ashes 🔥", "Crimson Spell 🌑", "Silver Patronus 🦌", "Golden Magic ✨", "Spectral Flame 🔥", "Celestial Wings 🪽", "Mystic Eclipse 🌘", "Runic Galaxy 🌌", "Arcane Universe ✨", "Secret Spellbook 📖", "Floating Candles 🕯️", "Velvet Night 🌙", "Potion of Stars ⚗️", "Magic Beyond Time ⏳", "Ancient Castle 🏰", "Storm of Owls 🦉", "Spellcaster ✨", "Mystic Orbit 🌌", "Frosted Wand ❄️", "Forbidden Spell 📜", "Ghost Lantern 👻", "Dark Moon 🌑", "Silver Mist 🌫️", "Arcane Orbit 💫", "Golden Phoenix 🔥", "Enchanted Flames ✨", "Magic Symphony 🎻", "Whispers of Hogwarts 🌌", "Cosmic Relic 💎", "Nightfall Spell 🌙", "Starborn Wizard ✨", "Runic Fire 🔥", "Moonlit Castle 🏰", "Shadow Patronus 🖤", "Celestial Echo 🌌", "Fading Prophecy 📜", "Crystal Wand 🪄", "Magic Aurora 🌠", "Dragonfire 🔥", "Spectral Owl 🦉", "Enchanted Storm 🌩️", "Wizard Legacy 📖", "Ancient Constellation 🌌", "Velvet Cosmos 🌙", "Spell of Eternity ✨", "Mystic Realm 🌌", "Forgotten Kingdom 🏰", "Phoenix Eclipse 🔥", "Arcane Pulse ⚡", "Wizard Dreams 💫", "Silver Universe 🌌", "Midnight Phoenix 🔥", "Moonlight Ritual 🌙", "Stellar Charm ✨", "Cosmic Cauldron ⚗️", "Dark Nebula 🌌", "Celestial Ritual 📜", "Ancient Prophecy 🌠", "Magical Dimension ✨", "Runic Symbols 📖", "Wizard Constellation 🌌", "Frost Magic ❄️", "Starlit Castle 🏰", "Spectral Patronus 🦌", "Golden Constellation 🌠", "Shadow Spell 🌑", "Arcane Dust ✨", "Phoenix Aura 🔥", "Midnight Galaxy 🌌", "Ethereal Magic 🌫️", "Enchanted Universe ✨", "Wizard Eclipse 🌘", "Runic Sky 🌌", "Ancient Flames 🔥", "Moonlit Stars 🌠", "Celestial Wand 🪄", "Crystal Universe 💎", "Dark Enchantment 🖤", "Cosmic Spellbook 📖", "Starfire Ritual ✨", "Wizarding Eternity 🌌", "Fawkes Flame 🔥", "Arcane Prophecy 📜", "Ancient Moon 🌙", "Spellbound Realm ✨", "Runic Eclipse 🌘", "Silver Flames 🔥", "Golden Nebula 🌌", "Cosmic Lantern 🕯️", "Wizard Aura ✨", "Enchanted Constellation 🌠", "Shadow Realm 🌑", "Stellar Phoenix 🔥", "Moonlit Prophecy 🌙", "Magic Beyond Stars 🌌", "Ancient Sky ✨", "Runic Firestorm 🔥", "Crystal Moon 💎", "Dark Cosmos 🌌", "Spellbound Night 🌙", "Wizard Storm 🌩️", "Phoenix Universe 🔥", "Arcane Light ✨", "Celestial Secrets 📜", "Golden Eclipse 🌘", "Enchanted Orbit 🌌", "Starlight Wizard ✨", "Mystic Flames 🔥", "Ancient Wizardry 📖", "Moonlit Dust 🌙", "Dragon Wings 🐉", "Crystal Prophecy 💎", "Shadow Constellation 🌌", "Wizarding Stars ✨", "Arcane Horizon 🌠", "Frosted Galaxy ❄️", "Celestial Guardian 🦉", "Ancient Patronus 🦌", "Midnight Wand 🪄", "Runic Moon 🌙", "Golden Spell ✨", "Spectral Stars 🌌", "Cosmic Owl 🦉", "Dark Flame 🔥", "Wizard Symphony 🎻", "Enchanted Relic 💎", "Ancient Magic Flow ✨", "Phoenix Song 🔥", "Moonlight Echo 🌙", "Spellfire Cosmos 🌌", "Runic Heart ⚡", "Celestial Library 📚", "Magic Embers 🔥", "Crystal Eclipse 💎", "Wizard Galaxy 🌌", "Ancient Orbit ✨", "Fading Stardust 🌠", "Dark Castle 🏰", "Golden Patronus 🦌", "Moonlit Flame 🔥", "Cosmic Rune 📜", "Arcane Universe 🌌", "Enchanted Legacy ✨", "Silver Spell 🪄", "Dragonfire Storm 🐉", "Celestial Wandlight ✨", "Stellar Ashes 🌌", "Ancient Echo 🌠", "Wizarding Flame 🔥", "Runic Shadows 🌑", "Midnight Aura 🌙", "Cosmic Secrets 📜", "Fawkes Wings 🔥", "Enchanted Skyfire ✨", "Dark Starlight 🌌", "Moonlit Relic 💎", "Arcane Celestia 🌠", "Wizard Pulse ⚡", "Golden Sky 🌌", "Crystal Ashes 💎", "Ancient Spellstorm ✨", "Phoenix Constellation 🔥", "Runic Destiny 📜", "Shadowfire 🌑", "Silver Cosmos 🌌", "Celestial Dream ✨", "Wizard Moon 🌙", "Ancient Aurora 🌠", "Spellbound Eternity ✨", "Cosmic Whisper 🌌", "Dragon Soul 🐉", "Enchanted Stars 🌠", "Golden Dust ✨", "Phoenix Ritual 🔥", "Arcane Kingdom 🏰", "Midnight Universe 🌙", "Crystal Flames 💎", "Wizard Legacy 🌌", "Ancient Fire ✨", "Shadow Magic 🖤", "Stellar Realm 🌌", "Moonfire Ritual 🌙", "Cosmic Enchantment ✨", "Dark Wizardry 🌑", "Golden Relics 💎", "Celestial Phoenix 🔥", "Ancient Moonlight 🌙", "Spellstorm Cosmos 🌌", "Wizarding Shadows 🖤", "Runic Embers 🔥", "Stellar Eclipse 🌘", "Fawkes Requiem 🔥", "Arcane Whispers 🌫️", "Moonlit Spellbook 📖", "Enchanted Horizon 🌠", "Silver Patronus 🦌", "Golden Arcana ✨", "Ancient Nebula 🌌", "Wizarding Relics 💎", "Shadow Prophecy 📜", "Celestial Firestorm 🔥", "Crystal Nebula 💎", "Runic Constellations 🌌", "Cosmic Magic ✨", "Frosted Patronus ❄️", "Dark Universe 🌑", "Moonlit Wizard 🌙", "Phoenix Light 🔥", "Arcane Ritual ✨", "Golden Universe 🌌", "Ancient Spirits 👻", "Spellbound Stars 🌠", "Celestial Storm 🌩️", "Wizard Flame 🔥", "Enchanted Moon 🌙", "Runic Aura ✨", "Cosmic Dragon 🐉", "Ancient Celestia 🌌", "Shadow Eclipse 🌘", "Fawkes Eternal 🔥", "Wizarding Cosmos 🌌",
+    "Aspecto Amorium ❤️", "Spectrum Patronus ✨", "Lumos Cordis 💫", "Nebula Patronum 🌌", "Arcanum Eternis 📜", "Stellaris Amoria 🌠", "Phoenix Lumina 🔥", "Amoria Noctis 🌙", "Patronus Astralis 🦌", "Velaris Mystica ✨", "Cosmicum Revelio 🌌", "Obscura Lumina 🌑", "Celestium Ignis 🔥", "Runa Eternum 📖", "Fawkes Lumos 🔥", "Astra Magica ✨", "Expecto Amoria ❤️", "Amoria Tempus ⏳", "Draconis Lux 🐉", "Spectralis Luna 🌙", "Magica Celestia 🌌", "Patronum Aeternis 🦌", "Arcana Stellaris 🌠", "Moonspell Eternal 🌙", "Amoria Nebulosa 💫", "Cosmic Patronum ✨", "Velorium Astralis 🌌", "Ignis Phoenix 🔥", "Chronos Magica ⏳", "Starlight Revelio 🌠", "Runic Lumos 📜", "Amoria Arcana ❤️", "Spectrum Celestia ✨", "Fawkes Reborn 🔥", "Patronus Infinity 🌌", "Celestialis Magica 🌠", "Mysticum Luna 🌙", "Arcana Nocturna 🌑", "Dragonheart Spell 🐉", "Oblivion Stardust ✨", "Wizarding Nebula 🌌", "Eternalis Patronus 🦌", "Quantuxaloharhagai ✨", "Cosmic Phoenix 🔥", "Moonveil Arcana 🌙", "Ancientum Revelio 📜", "Stellarium Magicus 🌌", "Phoenixfire Eternity 🔥", "Runebound Cosmos ✨", "Celestia Patronum 🌠", "Spellstorm Infinity ⚡", "Amoria Celestium ❤️", "Dracarys Astralis 🐉", "Obscurium Magic 🌑", "Lumos Eternia ✨", "Fawkes Nebulosa 🔥", "Patronus Noctis 🦌", "Arcane Stardust 🌠", "Spectral Lumina ✨", "Moonfire Celestia 🌙", "Runic Infinity 📜", "Wizard Soul Cosmos 🌌", "Phoenixborn Magic 🔥", "Chronicles of Lumos 📖", "Amoria Astralis ❤️", "Dragonspell Eternal 🐉", "Galaxy of Patronus 🌌", "Celestial Firelight 🔥", "Runic Moonlight 🌙", "Stellaris Eternum 🌠", "Magicum Infinity ✨", "Arcana of Stars 🌌", "Obliviate Nocturne 🌑", "Cosmic Spellfire 🔥", "Patronus Galaxy 🦌", "Moonlit Revelio 🌙", "Ancient Arcana 📜", "Starlight Sorcery ✨", "Fawkes Eternal Flame 🔥", "Wizarding Celestia 🌌", "Amoria Ignis ❤️", "Draconis Eternum 🐉", "Lumos Nebularis ✨", "Celestial Patronus 🌠", "Runic Starfall 🌌", "Spectral Phoenix 🔥", "Moonshadow Magic 🌙", "Arcane Infinity ✨", "Chronos Lumina ⏳", "Galaxy Spellbound 🌌", "Ancient Spellfire 🔥", "Patronus Mystica 🦌", "Stardust Arcana ✨", "Phoenix Nebula 🔥", "Obscura Cosmos 🌑", "Magic Beyond Reality 🌌", "Runic Celestium 📜", "Moonfire Infinity 🌙", "Wizarding Eternia ✨", "Stellar Patronus 🌠", "Arcana of Eternity 📖"
+];
+
+const colors = ['#00d4ff', '#ff00ff', '#ffffff', '#7cff01', '#ffaa00', '#ff69b4', '#00ffcc'];
+
+// --- GENERACIÓN DE TEXTO ---
+const textGroup = new THREE.Group();
+frasesMagicas.forEach((txt, i) => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 1024; canvas.height = 256;
+    ctx.font = 'bold 70px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'white';
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = colors[i % colors.length];
+    ctx.fillText(txt, 512, 160);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(25, 6), material);
+
+    // Distribución esférica de Fibonacci
+    const phi = Math.acos(-1 + (2 * i) / frasesMagicas.length);
+    const theta = Math.sqrt(frasesMagicas.length * Math.PI) * phi;
+    const dist = 80 + Math.random() * 120; // Radio amplio para inmersión
+
+    plane.position.setFromSphericalCoords(dist, phi, theta);
+    textGroup.add(plane);
+});
+scene.add(textGroup);
+
+// --- FONDO ESTELAR (150,000 partículas) ---
+const starCount = 150000;
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(starCount * 3);
+for(let i=0; i<starCount; i++) {
+    const r = 800 + Math.random() * 1500;
+    const t = Math.random() * Math.PI * 2;
+    const p = Math.acos((Math.random() * 2) - 1);
+    starPos[i*3] = r * Math.sin(p) * Math.cos(t);
+    starPos[i*3+1] = r * Math.sin(p) * Math.sin(t);
+    starPos[i*3+2] = r * Math.cos(p);
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.8, color: 0xffffff, transparent: true, opacity: 0.8 }));
+scene.add(starPoints);
+
+// --- NÚCLEO ---
+const coreGeo = new THREE.SphereGeometry(5, 32, 32);
+const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true });
+const core = new THREE.Mesh(coreGeo, coreMat);
+scene.add(core);
+
+// --- ANIMACIÓN ---
+let warping = false;
+window.addEventListener('mousedown', () => warping = true);
+window.addEventListener('mouseup', () => warping = false);
+
+function animate() {
+    requestAnimationFrame(animate);
+    
+    const targetFOV = warping ? 140 : 75;
+    camera.fov += (targetFOV - camera.fov) * 0.05;
+    camera.updateProjectionMatrix();
+
+    const speed = warping ? 30 : 1;
+    textGroup.rotation.y += 0.0003 * speed;
+    starPoints.rotation.y += 0.00005 * speed;
+
+    textGroup.children.forEach(c => c.lookAt(camera.position));
+    core.rotation.x += 0.01; core.rotation.y += 0.01;
+
+    controls.update();
+    renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
